@@ -4,7 +4,7 @@ using UnityEngine;
 namespace UImGui.Assets
 {
 	[CreateAssetMenu(menuName = "Dear ImGui/Style")]
-	internal sealed class StyleAsset : ScriptableObject
+	public sealed class StyleAsset : ScriptableObject
 	{
 		[Tooltip("Global alpha applies to everything in ImGui.")]
 		public float Alpha;

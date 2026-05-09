@@ -7,7 +7,7 @@ namespace UImGui.Assets
 	/// Used to store ImGui Ini settings in an asset instead of the default imgui.ini file
 	/// </summary>
 	[CreateAssetMenu(menuName = "Dear ImGui/Ini Settings")]
-	internal sealed class IniSettingsAsset : ScriptableObject
+	public sealed class IniSettingsAsset : ScriptableObject
 	{
 		[TextArea(3, 20)]
 		[SerializeField]

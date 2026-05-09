@@ -12,7 +12,7 @@ using UnityEngine.Rendering.HighDefinition;
 
 namespace UImGui
 {
-	internal static class RenderUtility
+	public static class RenderUtility
 	{
 		public static IRenderer Create(RenderType type, ShaderResourcesAsset shaders, TextureManager textures)
 		{

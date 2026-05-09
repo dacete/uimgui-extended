@@ -6,7 +6,7 @@ namespace UImGui.Assets
 {
 	// TODO: Implement animated cursor.
 	[CreateAssetMenu(menuName = "Dear ImGui/Cursor Shapes")]
-	internal sealed class CursorShapesAsset : ScriptableObject
+	public sealed class CursorShapesAsset : ScriptableObject
 	{
 		[Serializable]
 		internal struct CursorShape
