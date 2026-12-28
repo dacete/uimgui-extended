@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.Rendering;
 #if UNITY_6000_0_OR_NEWER
 using UnityEngine.Rendering.RenderGraphModule;
@@ -18,6 +19,7 @@ namespace UImGui.Renderer
         private class CommandBufferPass : ScriptableRenderPass
         {
             private readonly PassData _passData;
+            public Context instance;
 
             private class PassData
             {
@@ -48,26 +50,20 @@ namespace UImGui.Renderer
             public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
             {
                 var resourceData = frameData.Get<UniversalResourceData>();
-                var commands = UImGuiUtility.Context.DrawCommands;
-                
-                using (var builder =
-                       renderGraph.AddRasterRenderPass<PassData>("ImGui Render Pass", out var passData))
-                {
-                    DrawCommandUtils.PrepareForRenderGraph(builder, renderGraph, commands);
-                    
-                    passData.Setup(commands);
-                    
-                    builder.AllowGlobalStateModification(true);
-                    builder.SetRenderAttachment(resourceData.activeColorTexture, 0);
-                    builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture);
-                    
-                    builder.AllowPassCulling(commands.Count == 0);
-                    
-                    builder.SetRenderFunc((PassData data, RasterGraphContext context) =>
-                    {
-                        ExecuteImGuiPass(data, context);
-                    });
-                }
+                var commands = instance.DrawCommands;
+
+                using var builder = renderGraph.AddRasterRenderPass<PassData>("ImGui Render Pass", out var passData);
+                DrawCommandUtils.PrepareForRenderGraph(builder, renderGraph, commands);
+
+                passData.Setup(commands);
+
+                builder.AllowGlobalStateModification(true);
+                builder.SetRenderAttachment(resourceData.activeColorTexture, 0);
+                builder.SetRenderAttachmentDepth(resourceData.activeDepthTexture);
+
+                builder.AllowPassCulling(commands.Count == 0);
+
+                builder.SetRenderFunc((PassData data, RasterGraphContext context) => { ExecuteImGuiPass(data, context); });
             }
 
             private void ExecuteImGuiPass(PassData data, RasterGraphContext context)
@@ -100,12 +96,15 @@ namespace UImGui.Renderer
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
-            if (ReferenceEquals(UImGuiUtility.Context, null)) return;
-            if (ReferenceEquals(UImGuiUtility.Context.DrawCommands, null)) return;
+            var cam = renderingData.cameraData.camera;
+            var ctx = UImGuiUtility.Instances.FirstOrDefault(u => u._camera == cam)?._context
+                      ?? UImGuiUtility.Context;
+            if (ctx?.DrawCommands == null) return;
             if (renderingData.cameraData.cameraType != CameraType.Game && (!settings.drawInSceneView ||
                                                                            renderingData.cameraData.cameraType !=
                                                                            CameraType.SceneView)) return;
             _commandBufferPass.renderPassEvent = RenderPassEvent;
+            _commandBufferPass.instance = ctx;
 
             renderer.EnqueuePass(_commandBufferPass);
         }

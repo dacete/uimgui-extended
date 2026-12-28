@@ -13,6 +13,7 @@ namespace UImGui
 {
 	public static class UImGuiUtility
 	{
+		public static readonly HashSet<UImGui> Instances = new();
 		public static IntPtr GetTextureId(UTexture texture) => Context?.TextureManager.GetTextureId(texture) ?? IntPtr.Zero;
 		public static SpriteInfo GetSpriteInfo(Sprite sprite) => Context?.TextureManager.GetSpriteInfo(sprite) ?? null;
 

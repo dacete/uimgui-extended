@@ -12,11 +12,11 @@ namespace UImGui
 	// TODO: Check Multithread run.
 	public class UImGui : MonoBehaviour
 	{
-		private Context _context;
+		public Context _context;
 		private IRenderer _renderer;
 		private IPlatform _platform;
 
-		[SerializeField] private Camera _camera;
+		[SerializeField] public Camera _camera;
 		
 		[SerializeField]
 		private RenderType _rendererType = RenderType.Mesh;
@@ -127,8 +127,9 @@ namespace UImGui
 				enabled = false;
 				throw new System.Exception($"Failed to start: {reason}.");
 			}
-			
 
+
+			UImGuiUtility.Instances.Add(this);
 			UImGuiUtility.SetCurrentContext(_context, _vrContext);
 
 			ImGuiIOPtr io = ImGui.GetIO();
@@ -161,6 +162,7 @@ namespace UImGui
 
 		private void OnDisable()
 		{
+			UImGuiUtility.Instances.Remove(this);
 			UImGuiUtility.SetCurrentContext(_context, _vrContext);
 			ImGuiIOPtr io = ImGui.GetIO();
 
