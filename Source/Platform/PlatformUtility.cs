@@ -25,12 +25,12 @@ namespace UImGui.Platform
 		}
 #endif
 
-		internal static IPlatform Create(InputType type, CursorShapesAsset cursors, IniSettingsAsset iniSettings)
+		internal static IPlatform Create(InputType type, CursorShapesAsset cursors, IniSettingsAsset iniSettings, Camera camera)
 		{
 			switch (type)
 			{
 				case InputType.InputManager:
-					return new InputManagerPlatform(cursors, iniSettings);
+					return new InputManagerPlatform(cursors, iniSettings, camera);
 #if HAS_INPUTSYSTEM
 				case InputType.InputSystem:
 					return new InputSystemPlatform(cursors, iniSettings);

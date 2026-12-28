@@ -20,10 +20,13 @@ namespace UImGui.Platform
 	{
 		private readonly Event _textInputEvent = new Event();
 		private readonly KeyCode[] _keyCodes = (KeyCode[])System.Enum.GetValues(typeof(KeyCode));
+		readonly Camera camera;
 
-		public InputManagerPlatform(CursorShapesAsset cursorShapes, IniSettingsAsset iniSettings) :
+		public InputManagerPlatform(CursorShapesAsset cursorShapes, IniSettingsAsset iniSettings, Camera camera) :
 			base(cursorShapes, iniSettings)
-		{ }
+		{
+			this.camera = camera;
+		}
 
 		public override bool Initialize(ImGuiIOPtr io, UIOConfig config, string platformName)
 		{
@@ -63,14 +66,32 @@ namespace UImGui.Platform
 			}
 		}
 
-		private static void UpdateMouse(ImGuiIOPtr io)
+		private void UpdateMouse(ImGuiIOPtr io)
 		{
-			Vector2 mousePosition = Utils.ScreenToImGui(Input.mousePosition);
+			var perCamera = camera.ScreenToViewportPoint(Input.mousePosition);
+			var cr = camera.rect;
+			Vector2 mousePosition = new Vector2(
+				perCamera.x * camera.pixelWidth,
+				perCamera.y * camera.pixelHeight
+			);
+			var screen = new Vector2(Screen.width, Screen.height);
+			var rect = new Rect(cr.x * screen.x, cr.y * screen.y, cr.width * screen.x, cr.height * screen.y);
+
+			Debug.Log($"{mousePosition:F1} | {camera.transform.root.name} ");
+			var isInside = mousePosition.x >= 0
+			               && mousePosition.y >= 0
+			               && mousePosition.x < camera.pixelWidth
+			               && mousePosition.y < camera.pixelHeight;
+
+			mousePosition = Utils.ScreenToImGui(mousePosition);
 			io.AddMousePosEvent(mousePosition.x, mousePosition.y);
 			io.AddMouseButtonEvent(0, Input.GetMouseButton(0));
 			io.AddMouseButtonEvent(1, Input.GetMouseButton(1));
 			io.AddMouseButtonEvent(2, Input.GetMouseButton(2));
-			io.AddMouseWheelEvent(Input.mouseScrollDelta.x, Input.mouseScrollDelta.y);
+			if (isInside)
+			{
+				io.AddMouseWheelEvent(Input.mouseScrollDelta.x, Input.mouseScrollDelta.y);
+			}
 		}
 
 		private static bool TryMapKeys(KeyCode key, out ImGuiKey imguikey)
@@ -87,7 +108,7 @@ namespace UImGui.Platform
 				>= KeyCode.Keypad0 and <= KeyCode.Keypad9 => KeyToImGuiKeyShortcut(key, KeyCode.Keypad0, ImGuiKey.Keypad0),
 				>= KeyCode.A and <= KeyCode.Z => KeyToImGuiKeyShortcut(key, KeyCode.A, ImGuiKey.A),
 				>= KeyCode.Alpha0 and <= KeyCode.Alpha9 => KeyToImGuiKeyShortcut(key, KeyCode.Alpha0, ImGuiKey._0),
-				// BUG: mod keys make everything slow. 
+				// BUG: mod keys make everything slow.
 				// KeyCode.LeftShift or KeyCode.RightShift => ImGuiKey.ModShift,
 				// KeyCode.LeftControl or KeyCode.RightControl => ImGuiKey.ModCtrl,
 				// KeyCode.LeftAlt or KeyCode.RightAlt => ImGuiKey.ModAlt,

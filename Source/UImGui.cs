@@ -140,7 +140,7 @@ namespace UImGui
 			_context.TextureManager.BuildFontAtlas(io, _fontAtlasConfiguration, _fontCustomInitializer);
 			_context.TextureManager.Initialize(io);
 
-			IPlatform platform = PlatformUtility.Create(_platformType, _cursorShapes, _iniSettings);
+			IPlatform platform = PlatformUtility.Create(_platformType, _cursorShapes, _iniSettings, _camera);
 			SetPlatform(platform, io);
 			if (_platform == null)
 			{
