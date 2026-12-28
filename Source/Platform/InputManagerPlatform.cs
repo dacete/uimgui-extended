@@ -77,7 +77,6 @@ namespace UImGui.Platform
 			var screen = new Vector2(Screen.width, Screen.height);
 			var rect = new Rect(cr.x * screen.x, cr.y * screen.y, cr.width * screen.x, cr.height * screen.y);
 
-			Debug.Log($"{mousePosition:F1} | {camera.transform.root.name} ");
 			var isInside = mousePosition.x >= 0
 			               && mousePosition.y >= 0
 			               && mousePosition.x < camera.pixelWidth
