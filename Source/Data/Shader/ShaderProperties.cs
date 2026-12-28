@@ -3,7 +3,7 @@
 namespace UImGui
 {
 	[Serializable]
-	internal class ShaderProperties
+	public class ShaderProperties
 	{
 		public string Texture;
 		public string Vertices;

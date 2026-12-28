@@ -9,7 +9,7 @@ namespace UImGui.Assets
 	public sealed class CursorShapesAsset : ScriptableObject
 	{
 		[Serializable]
-		internal struct CursorShape
+		public struct CursorShape
 		{
 			public Texture2D Texture;
 			public Vector2 Hotspot;

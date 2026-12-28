@@ -4,7 +4,7 @@ using UnityEngine;
 namespace UImGui
 {
 	[Serializable]
-	internal class ShaderData
+	public class ShaderData
 	{
 		public Shader Mesh;
 		public Shader Procedural;

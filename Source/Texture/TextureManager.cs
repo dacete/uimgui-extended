@@ -12,7 +12,7 @@ using UTexture = UnityEngine.Texture;
 namespace UImGui.Texture
 {
 	// TODO: Write documentation for methods
-	internal class TextureManager
+	public class TextureManager
 	{
 		private Texture2D _atlasTexture;
 
